@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ouwen.cloudrive.common.R;
+import com.ouwen.cloudrive.dto.ChangePasswordRequest;
 import com.ouwen.cloudrive.dto.LoginRequest;
 import com.ouwen.cloudrive.service.AuthService;
 import com.ouwen.cloudrive.vo.LoginVO;
@@ -31,5 +32,12 @@ public class AuthController {
     @GetMapping("/me")
     public R<UserVO> me() {
         return R.ok(authService.me());
+    }
+
+    /** 修改密码（需登录）；改后前端退出登录，用新密码重新登录。 */
+    @PostMapping("/change-password")
+    public R<Void> changePassword(@Validated @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(request);
+        return R.ok();
     }
 }

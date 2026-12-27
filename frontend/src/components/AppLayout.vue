@@ -40,6 +40,7 @@
           </span>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="changePassword">修改密码</el-dropdown-item>
               <el-dropdown-item command="logout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -48,6 +49,7 @@
       <main class="content">
         <slot />
       </main>
+      <ChangePasswordDialog v-model="showChangePassword" />
     </div>
   </div>
 </template>
@@ -58,6 +60,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowDown, Cloudy, Delete, Document, Files, Headset, Picture, Share, VideoPlay, Grid
 } from '@element-plus/icons-vue'
+import ChangePasswordDialog from '@/components/ChangePasswordDialog.vue'
 import { fetchUsage } from '@/api/drive'
 import { useAuthStore } from '@/stores/auth'
 import { formatSize } from '@/utils/format'
@@ -101,9 +104,14 @@ async function loadUsage() {
   try { usage.value = await fetchUsage() } catch { /* 拦截器已提示 */ }
 }
 
-// 退出登录。
+// 修改密码弹窗开关。
+const showChangePassword = ref(false)
+
+// 用户菜单：修改密码 / 退出登录。
 function onUserCommand(command) {
-  if (command === 'logout') {
+  if (command === 'changePassword') {
+    showChangePassword.value = true
+  } else if (command === 'logout') {
     auth.logout()
     router.push('/login')
   }

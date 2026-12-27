@@ -108,7 +108,7 @@ npm run dev
 - 用户名：`admin`（环境变量 `DRIVE_ADMIN_USERNAME` 可改）
 - 密码：`admin123`（环境变量 `DRIVE_ADMIN_PASSWORD` 可改）
 
-**正式使用前务必通过环境变量改掉默认密码，并设置 `DRIVE_JWT_SECRET`。** 密码在库里是 BCrypt 哈希，不存明文。
+**正式使用前务必通过环境变量改掉默认密码，并设置 `DRIVE_JWT_SECRET`。** 密码在库里是 BCrypt 哈希，不存明文。登录后也可以在右上角用户菜单里修改密码（改后需用新密码重新登录；注意改密码不会让已签发的旧 token 立即失效，旧 token 到期前仍可用）。
 
 ## 接口清单
 
@@ -118,6 +118,7 @@ npm run dev
 | --- | --- | --- |
 | POST | `/api/auth/login` | 登录，返回 token |
 | GET | `/api/auth/me` | 当前登录用户 |
+| POST | `/api/auth/change-password` | 修改密码（需登录，参数 oldPassword、newPassword，新密码至少 8 位；改后退出登录用新密码重新登录） |
 | GET | `/api/drive/list` | 文件列表 / 搜索 / 分类筛选（参数 parentId、category、keyword、sortBy、sortDir） |
 | POST | `/api/drive/folders` | 新建文件夹 |
 | PUT | `/api/drive/items/{id}/rename` | 重命名 |
