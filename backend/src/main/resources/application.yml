@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cloudrive-backend
+  datasource:
+    # 数据库连接：生产环境通过环境变量注入，不要把真实密码写进代码仓库
+    url: ${DB_URL:jdbc:mysql://localhost:3306/personal_cloud_drive?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      # 单文件上限 200MB
+      max-file-size: 200MB
+      max-request-size: 210MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+drive:
+  # JWT 密钥：生产环境必须通过环境变量 DRIVE_JWT_SECRET 设置为足够长的随机串，下面的只是开发默认值
+  jwt-secret: ${DRIVE_JWT_SECRET:dev-only-secret-please-change-in-production-0123456789}
+  jwt-expire-hours: 168
+  admin:
+    # 首次启动初始化管理员账号（sys_user 为空时创建），生产环境请通过环境变量改掉默认密码
+    username: ${DRIVE_ADMIN_USERNAME:admin}
+    password: ${DRIVE_ADMIN_PASSWORD:admin123}
+  storage:
+    # 本地文件存储目录（相对路径相对于后端启动目录）
+    local-dir: ${DRIVE_STORAGE_DIR:./data/files}
+  # 总容量参考值 150GB，仅用于用量展示
+  total-bytes: 161061273600
+  # 回收站保留天数，超期定时彻底删除
+  trash-retention-days: 30

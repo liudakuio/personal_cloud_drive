@@ -1,0 +1,30 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+
+# 前端 Node
+node_modules/
+dist/
+.vite/
+*.local
+
+# 运行时数据与上传文件
+data/
+uploads/
+backend/data/
+
+# 环境变量与日志
+.env
+.env.*
+!.env.example
+*.log
+logs/
+
+# IDE 与系统文件
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
