@@ -12,9 +12,9 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
     multipart:
-      # 单文件上限 200MB
-      max-file-size: 200MB
-      max-request-size: 210MB
+      # 单文件上限 5GB（大视频在线播放配套）
+      max-file-size: 5GB
+      max-request-size: 5GB
 
 mybatis-plus:
   configuration:

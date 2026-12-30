@@ -35,6 +35,12 @@ export function listPublicShare(token, parentId, extractCode) {
   })
 }
 
+// 分享页视频/音频流式播放地址：免登录，提取码走查询参数（<video> 无法带请求头）。
+export function streamPublicShareUrl(token, itemId, extractCode) {
+  const q = extractCode ? `?extractCode=${encodeURIComponent(extractCode)}` : ''
+  return `/api/public/shares/${token}/stream/${itemId}${q}`
+}
+
 // 下载/预览分享文件，返回 blob；inline=true 用于在线预览。
 export function downloadPublicShare(token, itemId, extractCode, inline = false) {
   return request.get(`/api/public/shares/${token}/download/${itemId}`, {

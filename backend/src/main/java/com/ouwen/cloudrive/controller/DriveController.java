@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -71,6 +73,15 @@ public class DriveController {
     public ResponseEntity<Resource> preview(@PathVariable Long id) {
         DriveItem item = driveService.requireFile(id);
         return FileResponseUtil.fileResponse(item, driveService.loadResource(item), true);
+    }
+
+    /** 视频/音频在线播放：Range 分段流式返回，边下边播、可拖进度。 */
+    @GetMapping("/items/{id}/stream")
+    public ResponseEntity<StreamingResponseBody> stream(
+            @PathVariable Long id,
+            @RequestHeader(value = "Range", required = false) String range) throws java.io.IOException {
+        DriveItem item = driveService.requireFile(id);
+        return FileResponseUtil.streamResponse(item, driveService.loadResource(item), range);
     }
 
     @PostMapping("/items/batch-delete")

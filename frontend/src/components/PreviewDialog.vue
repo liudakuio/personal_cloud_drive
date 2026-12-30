@@ -1,4 +1,4 @@
-<!-- 预览弹窗：图片/PDF/视频/音频/文本用 blob URL 在线预览，不支持的类型提示下载。 -->
+<!-- 预览弹窗：视频/音频走流式地址边下边播（大文件不用下完），图片/PDF/文本用 blob URL。 -->
 <template>
   <el-dialog
     :model-value="modelValue" :title="item?.name || '预览'" width="min(900px, 94vw)"
@@ -11,8 +11,8 @@
       <template v-else-if="type">
         <img v-if="type === 'image' && blobUrl" :src="blobUrl" class="preview-img" alt="" />
         <iframe v-else-if="type === 'pdf' && blobUrl" :src="blobUrl" class="preview-frame" title="PDF 预览" />
-        <video v-else-if="type === 'video' && blobUrl" :src="blobUrl" controls class="preview-media" />
-        <audio v-else-if="type === 'audio' && blobUrl" :src="blobUrl" controls class="preview-audio" />
+        <video v-else-if="type === 'video' && mediaUrl" :src="mediaUrl" controls preload="metadata" class="preview-media" />
+        <audio v-else-if="type === 'audio' && mediaUrl" :src="mediaUrl" controls preload="metadata" class="preview-audio" />
         <pre v-else-if="type === 'text'" class="preview-text">{{ textContent }}</pre>
       </template>
       <el-result v-else icon="info" title="该文件类型不支持在线预览">
@@ -35,7 +35,9 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   item: { type: Object, default: null },
   // 加载 blob 的函数 (item) => Promise<Blob>，云盘页和公开分享页各传自己的。
-  loader: { type: Function, required: true }
+  loader: { type: Function, required: true },
+  // 视频/音频流式播放地址 (item) => string；不传则退回 blob 加载。
+  streamUrl: { type: Function, default: null }
 })
 defineEmits(['update:modelValue', 'download'])
 
@@ -43,6 +45,7 @@ const loading = ref(false)
 const error = ref('')
 const type = ref(null)
 const blobUrl = ref('')
+const mediaUrl = ref('')
 const textContent = ref('')
 
 // 打开时加载预览内容。
@@ -53,6 +56,11 @@ watch(
     if (!open || !item) return
     type.value = previewType(item)
     if (!type.value) return
+    // 视频/音频直接给流式地址，浏览器边下边播、可拖进度，不等整文件下载。
+    if ((type.value === 'video' || type.value === 'audio') && props.streamUrl) {
+      mediaUrl.value = props.streamUrl(item)
+      return
+    }
     loading.value = true
     error.value = ''
     try {
@@ -71,6 +79,7 @@ watch(
 function cleanup() {
   if (blobUrl.value) URL.revokeObjectURL(blobUrl.value)
   blobUrl.value = ''
+  mediaUrl.value = ''
   textContent.value = ''
   error.value = ''
 }

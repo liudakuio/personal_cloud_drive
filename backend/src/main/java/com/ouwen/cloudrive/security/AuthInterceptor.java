@@ -24,10 +24,16 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         String header = request.getHeader("Authorization");
-        if (header == null || !header.startsWith("Bearer ")) {
+        String token = (header != null && header.startsWith("Bearer "))
+                ? header.substring(7).trim() : null;
+        // <video> 标签无法带 Authorization 头，流式播放接口允许 ?access_token= 传 token。
+        if (token == null && request.getRequestURI().endsWith("/stream")) {
+            token = request.getParameter("access_token");
+        }
+        if (token == null || token.isBlank()) {
             throw BizException.unauthorized("未登录或登录已过期");
         }
-        Claims claims = jwtUtil.parse(header.substring(7).trim());
+        Claims claims = jwtUtil.parse(token);
         UserContext.set(Long.valueOf(claims.getSubject()), claims.get("username", String.class));
         return true;
     }

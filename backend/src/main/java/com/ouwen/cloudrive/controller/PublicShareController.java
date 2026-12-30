@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.ouwen.cloudrive.common.FileResponseUtil;
 import com.ouwen.cloudrive.common.R;
@@ -44,5 +45,18 @@ public class PublicShareController {
                                              @RequestHeader(value = "X-Extract-Code", required = false) String extractCode) {
         ShareService.PublicDownload download = shareService.publicDownload(token, itemId, inline, extractCode);
         return FileResponseUtil.fileResponse(download.item(), download.resource(), inline);
+    }
+
+    /** 分享页视频/音频在线播放：免登录，Range 分段流式返回；提取码可走 ?extractCode=。 */
+    @GetMapping("/{token}/stream/{itemId}")
+    public ResponseEntity<StreamingResponseBody> stream(
+            @PathVariable String token,
+            @PathVariable Long itemId,
+            @RequestHeader(value = "Range", required = false) String range,
+            @RequestHeader(value = "X-Extract-Code", required = false) String extractCodeHeader,
+            @RequestParam(required = false) String extractCode) throws java.io.IOException {
+        String code = extractCodeHeader != null ? extractCodeHeader : extractCode;
+        ShareService.PublicDownload download = shareService.publicDownload(token, itemId, true, code);
+        return FileResponseUtil.streamResponse(download.item(), download.resource(), range);
     }
 }

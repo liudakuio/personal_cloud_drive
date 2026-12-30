@@ -37,7 +37,7 @@
     </div>
 
     <UploadPanel :tasks="uploadTasks" @cancel="cancelUpload" @remove="removeTask" @clear-finished="clearFinished" />
-    <PreviewDialog v-model="previewVisible" :item="currentItem" :loader="(item) => previewItem(item.id)" @download="onDownload" />
+    <PreviewDialog v-model="previewVisible" :item="currentItem" :loader="(item) => previewItem(item.id)" :stream-url="(item) => streamItemUrl(item.id)" @download="onDownload" />
     <ShareDialog v-model="shareVisible" :item="currentItem" />
   </AppLayout>
 </template>
@@ -53,7 +53,7 @@ import UploadPanel from '@/components/UploadPanel.vue'
 import PreviewDialog from '@/components/PreviewDialog.vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import {
-  batchDelete, createFolder, downloadItem, listItems, previewItem, renameItem, uploadFile
+  batchDelete, createFolder, downloadItem, listItems, previewItem, renameItem, streamItemUrl, uploadFile
 } from '@/api/drive'
 import { refreshUsage, saveBlob } from '@/utils/file'
 

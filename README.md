@@ -6,13 +6,13 @@
 ## 功能
 
 - 登录鉴权（JWT），除登录和分享公开页外都要登录
-- 多文件上传（选择 / 拖拽，队列进度，可取消单个，单文件上限 200MB）、下载
+- 多文件上传（选择 / 拖拽，队列进度，可取消单个，单文件上限 5GB）、下载
 - 文件夹多级新建、面包屑导航、重命名
 - 删除进回收站（30 天内可还原，彻底删除，清空，超期自动清理）
 - 批量选择、批量删除、批量还原
 - 按文件名搜索、分类筛选（全部 / 图片 / 文档 / 视频 / 音频 / 其他）
 - 排序（时间 / 名称 / 大小，升降序）、网格 / 列表视图切换
-- 在线预览：图片、PDF、视频、音频、文本
+- 在线预览：图片、PDF、视频、音频、文本；视频/音频走 Range 分段流式播放，边下边播、可拖进度，大文件不用下载完（分享页免登录同样可播，提取码走查询参数）
 - 存储用量展示
 - 分享链接：`/share/:token` 公开页，可设提取码和有效期（永久 / 1 / 7 / 30 天），可取消，统计下载次数
 
@@ -122,9 +122,10 @@ npm run dev
 | GET | `/api/drive/list` | 文件列表 / 搜索 / 分类筛选（参数 parentId、category、keyword、sortBy、sortDir） |
 | POST | `/api/drive/folders` | 新建文件夹 |
 | PUT | `/api/drive/items/{id}/rename` | 重命名 |
-| POST | `/api/drive/upload` | 上传单个文件（multipart：file、parentId，上限 200MB） |
+| POST | `/api/drive/upload` | 上传单个文件（multipart：file、parentId，上限 5GB） |
 | GET | `/api/drive/items/{id}/download` | 下载文件 |
 | GET | `/api/drive/items/{id}/preview` | 在线预览文件流 |
+| GET | `/api/drive/items/{id}/stream` | 视频/音频流式播放（Range 分段；`<video>` 无法带请求头，token 可走 `?access_token=`，仅此接口） |
 | POST | `/api/drive/items/batch-delete` | 批量删除（移入回收站） |
 | GET | `/api/drive/trash` | 回收站列表 |
 | POST | `/api/drive/trash/restore` | 批量还原 |
@@ -137,6 +138,7 @@ npm run dev
 | GET | `/api/public/shares/{token}` | 公开：分享信息（免登录） |
 | GET | `/api/public/shares/{token}/list` | 公开：浏览分享内容（提取码放请求头 `X-Extract-Code`） |
 | GET | `/api/public/shares/{token}/download/{itemId}` | 公开：下载 / 预览分享文件（`?inline=true` 为预览） |
+| GET | `/api/public/shares/{token}/stream/{itemId}` | 公开：分享视频/音频流式播放（Range 分段，提取码可走 `?extractCode=`） |
 
 分享链接形式：`http://你的域名/share/<token>`，对方打开即可查看/下载被分享的文件或文件夹，看不到云盘其他内容。
 

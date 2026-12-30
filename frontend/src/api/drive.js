@@ -37,6 +37,12 @@ export function downloadItem(id) {
 }
 
 // 预览文件，返回 blob。
+// 视频/音频流式播放地址：<video> 无法带请求头，token 走查询参数（后端仅 stream 接口接受）。
+export function streamItemUrl(id) {
+  const token = localStorage.getItem('token') || ''
+  return `/api/drive/items/${id}/stream?access_token=${encodeURIComponent(token)}`
+}
+
 export function previewItem(id) {
   return request.get(`/api/drive/items/${id}/preview`, { responseType: 'blob', timeout: 0 })
 }

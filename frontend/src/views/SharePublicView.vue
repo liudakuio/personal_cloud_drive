@@ -74,6 +74,7 @@
     <PreviewDialog
       v-model="previewVisible" :item="currentItem"
       :loader="(item) => downloadPublicShare(token, item.id, extractCode, true)"
+      :stream-url="(item) => streamPublicShareUrl(token, item.id, extractCode)"
       @download="onDownload"
     />
   </div>
@@ -85,7 +86,7 @@ import { useRoute } from 'vue-router'
 import { Cloudy, Document, Download, Lock } from '@element-plus/icons-vue'
 import FileBrowser from '@/components/FileBrowser.vue'
 import PreviewDialog from '@/components/PreviewDialog.vue'
-import { downloadPublicShare, getPublicShare, listPublicShare } from '@/api/share'
+import { downloadPublicShare, getPublicShare, listPublicShare, streamPublicShareUrl } from '@/api/share'
 import { formatSize, formatTime } from '@/utils/format'
 import { saveBlob } from '@/utils/file'
 
